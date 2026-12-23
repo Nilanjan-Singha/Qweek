@@ -539,12 +539,13 @@ export function CadenceApp() {
     setData((prev) => {
       if (!prev) return prev;
       const count = (prev.stickers || []).length;
+      const scrollY = typeof window !== "undefined" ? window.scrollY : 0;
       const newSticker: PlacedSticker = {
         id: `stk-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         workspaceId: activeWorkspaceId,
         stickerId,
         xPct: 28 + ((count * 9) % 44),
-        yPx: 200 + ((count * 42) % 240),
+        yPx: scrollY + 200 + ((count * 42) % 240),
         size: 52,
         rotate: ((count * 13) % 25) - 12,
       };
@@ -1505,14 +1506,12 @@ export function CadenceApp() {
     <div className="relative min-h-screen bg-canvas text-ink">
       <SnowOverlay enabled={snowEnabled} />
       {mode === "tasks" && (
-        <div className="hidden md:block">
-          <StickerLayer
-            stickers={activeStickers}
-            pinned={Boolean(data.settings.stickersPinned)}
-            onUpdateSticker={updateSticker}
-            onDeleteSticker={deleteSticker}
-          />
-        </div>
+        <StickerLayer
+          stickers={activeStickers}
+          pinned={Boolean(data.settings.stickersPinned)}
+          onUpdateSticker={updateSticker}
+          onDeleteSticker={deleteSticker}
+        />
       )}
       <div className="w-full px-3.5 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-8">
         {/* Minimal Editorial Top Header · Mobile/Tab: < [Month W##] > [Menu] · Desktop: [Month W##] [Centered Workspace] [Icons] < > */}
@@ -1623,7 +1622,7 @@ export function CadenceApp() {
                 onClick={() => setStickerPickerOpen((v) => !v)}
                 title="Add stickers"
                 aria-label="Add stickers"
-                className={`hidden md:flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full border cursor-pointer transition-colors ${
+                className={`flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full border cursor-pointer transition-colors ${
                   stickerPickerOpen
                     ? "border-today bg-accent-soft text-today"
                     : "border-border-subtle bg-surface-elevated text-ink-secondary hover:text-ink hover:border-border-strong"
@@ -1984,7 +1983,7 @@ export function CadenceApp() {
                     setMobileMenuOpen(false);
                     setStickerPickerOpen(true);
                   }}
-                  className="hidden md:flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ink-secondary hover:bg-surface-muted hover:text-ink cursor-pointer transition-colors"
+                  className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ink-secondary hover:bg-surface-muted hover:text-ink cursor-pointer transition-colors"
                 >
                   <StickerIcon className="h-4 w-4" />
                   <span>Stickers</span>
