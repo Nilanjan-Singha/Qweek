@@ -2,6 +2,14 @@
 
 A free, minimalist task + calendar alternative to Tweek — no subscriptions, ever.
 
+## Screenshots
+
+### Tasks View
+![Qweek Tasks View](public/screenshots/tasks-view.png)
+
+### Calendar View
+![Qweek Calendar View](public/screenshots/calendar-view.png)
+
 ## Features
 
 - **Tasks & Calendar modes** — switch between a ruled-line weekly board (with Someday columns) and an hourly week/month calendar via the floating toggle.
