@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Check, Repeat, Bell, Plus, Trash2 } from "lucide-react";
+import { Check, Repeat, Bell, Plus, Trash2, ChevronDown, ChevronUp } from "lucide-react";
 import { BacklogList, Task } from "@/lib/types";
 import {
   formatDateKey,
@@ -321,6 +321,16 @@ export function TasksWeekView({
   const [dragOverListId, setDragOverListId] = useState<string | null>(null);
   const [addingList, setAddingList] = useState(false);
   const [newListName, setNewListName] = useState("");
+  const [showEarlierMobile, setShowEarlierMobile] = useState(false);
+
+  const todayKey = getTodayKey();
+  const todayIdx = weekDates.findIndex((d) => formatDateKey(d) === todayKey);
+  const earlierMobileDates = todayIdx > 0 ? weekDates.slice(0, todayIdx) : [];
+  const upcomingMobileDates = todayIdx > 0 ? weekDates.slice(todayIdx) : weekDates;
+  const earlierOpenCount = earlierMobileDates.reduce((sum, d) => {
+    const k = formatDateKey(d);
+    return sum + tasks.filter((t) => t.date === k && !t.done).length;
+  }, 0);
 
   const monToFri = weekDates.slice(0, 5);
   const sat = weekDates[5];
@@ -337,8 +347,91 @@ export function TasksWeekView({
 
   return (
     <div className="space-y-8 sm:space-y-12 pb-24">
-      {/* 6-Column Ruled Weekly Grid (Mon–Fri, Sat+Sun stacked in col 6) */}
-      <div className="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      {/* Mobile-only layout (< sm): Today first, earlier days tucked behind a sleek anchor */}
+      <div className="sm:hidden space-y-6">
+        {earlierMobileDates.length > 0 && (
+          <div>
+            <button
+              type="button"
+              onClick={() => setShowEarlierMobile((v) => !v)}
+              className="flex w-full items-center justify-between rounded-xl border border-border-subtle bg-surface px-3.5 py-2.5 text-xs font-medium text-ink-secondary hover:border-border-strong hover:text-ink cursor-pointer transition-colors"
+            >
+              <span className="flex items-center gap-2">
+                {showEarlierMobile ? (
+                  <ChevronUp className="h-3.5 w-3.5 text-ink-muted" />
+                ) : (
+                  <ChevronDown className="h-3.5 w-3.5 text-ink-muted" />
+                )}
+                <span>
+                  {showEarlierMobile ? "Hide earlier days" : "Show earlier days"} (
+                  {earlierMobileDates.length})
+                </span>
+              </span>
+              {earlierOpenCount > 0 && !showEarlierMobile && (
+                <span className="rounded-full bg-accent-soft px-2 py-0.5 font-mono text-[10px] font-semibold text-today">
+                  {earlierOpenCount} open
+                </span>
+              )}
+            </button>
+
+            {showEarlierMobile && (
+              <div className="mt-5 space-y-6 animate-pop">
+                {earlierMobileDates.map((date) => {
+                  const key = formatDateKey(date);
+                  return (
+                    <RuledDayColumn
+                      key={key}
+                      date={date}
+                      tasks={tasks.filter((t) => t.date === key)}
+                      showCompleted={showCompleted}
+                      isPasteMode={isPasteMode}
+                      selectedIds={selectedIds}
+                      onToggleSelect={onToggleSelect}
+                      lineCount={4}
+                      onAddTask={(title, dk) => onAddTask(title, dk)}
+                      onToggleTask={onToggleTask}
+                      onEditTask={onEditTask}
+                      onTaskContextMenu={onTaskContextMenu}
+                      onPasteToDay={onPasteToDay}
+                      onDragStart={onDragStart}
+                      onDropOnDay={onDropOnDay}
+                    />
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="space-y-6">
+          {upcomingMobileDates.map((date) => {
+            const key = formatDateKey(date);
+            const isToday = key === todayKey;
+            return (
+              <RuledDayColumn
+                key={key}
+                date={date}
+                tasks={tasks.filter((t) => t.date === key)}
+                showCompleted={showCompleted}
+                isPasteMode={isPasteMode}
+                selectedIds={selectedIds}
+                onToggleSelect={onToggleSelect}
+                lineCount={isToday ? 7 : 4}
+                onAddTask={(title, dk) => onAddTask(title, dk)}
+                onToggleTask={onToggleTask}
+                onEditTask={onEditTask}
+                onTaskContextMenu={onTaskContextMenu}
+                onPasteToDay={onPasteToDay}
+                onDragStart={onDragStart}
+                onDropOnDay={onDropOnDay}
+              />
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Tablet & Desktop 6-Column Ruled Weekly Grid (Mon–Fri, Sat+Sun stacked in col 6) */}
+      <div className="hidden sm:grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-3 xl:grid-cols-6">
         {monToFri.map((date) => {
           const key = formatDateKey(date);
           return (
