@@ -1,5 +1,5 @@
 import { getTodayKey } from "./dates";
-import { BacklogList, CadenceData, Task, ThemeId, Workspace } from "./types";
+import { BacklogList, QweekData, Task, ThemeId, Workspace } from "./types";
 
 export interface ThemeMeta {
   id: ThemeId;
@@ -105,7 +105,7 @@ export const DEFAULT_LISTS: BacklogList[] = [
   { id: "someday", workspaceId: "personal", name: "Someday", color: "#547B63" },
 ];
 
-export function createEmptyData(): CadenceData {
+export function createEmptyData(): QweekData {
   return {
     tasks: [],
     lists: DEFAULT_LISTS,
@@ -134,7 +134,7 @@ export function createEmptyData(): CadenceData {
   };
 }
 
-export function createSeedData(): CadenceData {
+export function createSeedData(): QweekData {
   const today = getTodayKey();
   const now = new Date().toISOString();
 

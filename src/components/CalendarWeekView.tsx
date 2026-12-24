@@ -153,7 +153,7 @@ export function CalendarWeekView({
                   onDrop={(e) => {
                     e.preventDefault();
                     setDragTarget(null);
-                    const taskId = e.dataTransfer.getData("text/cadence-task-id");
+                    const taskId = e.dataTransfer.getData("text/qweek-task-id");
                     if (taskId) {
                       const copy = e.altKey || e.ctrlKey;
                       onMoveTaskToSlot(taskId, key, undefined, copy);
@@ -290,7 +290,7 @@ export function CalendarWeekView({
                         onDrop={(e) => {
                           e.preventDefault();
                           setDragTarget(null);
-                          const taskId = e.dataTransfer.getData("text/cadence-task-id");
+                          const taskId = e.dataTransfer.getData("text/qweek-task-id");
                           if (taskId) {
                             const copy = e.altKey || e.ctrlKey;
                             onMoveTaskToSlot(taskId, key, `${hh}:00`, copy);

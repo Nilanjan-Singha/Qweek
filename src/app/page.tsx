@@ -1,5 +1,5 @@
-import { CadenceApp } from "@/components/CadenceApp";
+import { QweekApp } from "@/components/QweekApp";
 
 export default function Home() {
-  return <CadenceApp />;
+  return <QweekApp />;
 }

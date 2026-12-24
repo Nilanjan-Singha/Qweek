@@ -1,11 +1,11 @@
-import type { CadenceData } from "./types";
+import type { QweekData } from "./types";
 import { getSupabaseBrowserClient } from "./supabase/client";
 
 /**
  * Pulls the authenticated user's cloud workspace from Supabase Postgres.
  * Returns null if unauthenticated or Supabase isn't configured yet.
  */
-export async function pullWorkspaceFromCloud(): Promise<CadenceData | null> {
+export async function pullWorkspaceFromCloud(): Promise<QweekData | null> {
   const supabase = getSupabaseBrowserClient();
   if (!supabase) return null;
 
@@ -21,7 +21,7 @@ export async function pullWorkspaceFromCloud(): Promise<CadenceData | null> {
     .maybeSingle();
 
   if (error || !data?.data) return null;
-  const payload = data.data as CadenceData;
+  const payload = data.data as QweekData;
   if (!payload.tasks || !payload.lists || !payload.settings) return null;
   return payload;
 }
@@ -30,7 +30,7 @@ export async function pullWorkspaceFromCloud(): Promise<CadenceData | null> {
  * Upserts the authenticated user's workspace into Supabase Postgres.
  */
 export async function pushWorkspaceToCloud(
-  workspace: CadenceData
+  workspace: QweekData
 ): Promise<{ ok: boolean; error?: string }> {
   const supabase = getSupabaseBrowserClient();
   if (!supabase) return { ok: false, error: "Supabase not configured" };

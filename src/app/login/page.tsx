@@ -8,7 +8,7 @@ import {
   isSupabaseConfigured,
 } from "@/lib/supabase/client";
 
-const STORAGE_KEY = "cadence-planner-v1";
+const STORAGE_KEY = "qweek-planner-v1";
 
 function GoogleIcon() {
   return (
@@ -63,7 +63,7 @@ export default function LoginPage() {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
       } else {
         localStorage.setItem(
-          "cadence-pending-profile",
+          "qweek-pending-profile",
           JSON.stringify(profilePatch)
         );
       }

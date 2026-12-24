@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import {
   AppSettings,
-  CadenceData,
+  QweekData,
   PlacedSticker,
   Task,
   UserProfile,
@@ -46,6 +46,7 @@ import { exportTasksToIcs, parseIcsToTasks } from "@/lib/ics";
 import { pullWorkspaceFromCloud, pushWorkspaceToCloud } from "@/lib/sync";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { TasksWeekView } from "./TasksWeekView";
+import { CalendarDayView } from "./CalendarDayView";
 import { CalendarWeekView } from "./CalendarWeekView";
 import { MonthView } from "./MonthView";
 import { DayFocusDrawer } from "./DayFocusDrawer";
@@ -62,18 +63,18 @@ import { StickerLayer } from "./StickerLayer";
 import { StickerPicker } from "./StickerPicker";
 import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
 
-const STORAGE_KEY = "cadence-planner-v1";
+const STORAGE_KEY = "qweek-planner-v1";
 
 type AppMode = "tasks" | "calendar";
-type CalendarSubView = "week" | "month";
+type CalendarSubView = "day" | "week" | "month";
 
 interface Toast {
   id: number;
   message: string;
 }
 
-export function CadenceApp() {
-  const [data, setData] = useState<CadenceData | null>(null);
+export function QweekApp() {
+  const [data, setData] = useState<QweekData | null>(null);
   const [mode, setMode] = useState<AppMode>("tasks");
   const [calendarSubView, setCalendarSubView] = useState<CalendarSubView>("week");
   const [anchorDate, setAnchorDate] = useState<Date | null>(null);
@@ -95,7 +96,7 @@ export function CadenceApp() {
   const [ghostPos, setGhostPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [toast, setToast] = useState<Toast | null>(null);
   const [syncStatus, setSyncStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
-  const dataRef = useRef<CadenceData | null>(null);
+  const dataRef = useRef<QweekData | null>(null);
   const hasHydratedRef = useRef(false);
 
   useEffect(() => {
@@ -133,10 +134,10 @@ export function CadenceApp() {
 
   // Initial load + automatic roll-over
   useEffect(() => {
-    let loaded: CadenceData;
+    let loaded: QweekData;
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      loaded = raw ? (JSON.parse(raw) as CadenceData) : createSeedData();
+      loaded = raw ? (JSON.parse(raw) as QweekData) : createSeedData();
       if (!loaded.tasks || !loaded.lists || !loaded.settings) {
         loaded = createSeedData();
       }
@@ -146,10 +147,10 @@ export function CadenceApp() {
 
     // Pick up profile set from /login before first visit to /
     try {
-      const pending = localStorage.getItem("cadence-pending-profile");
+      const pending = localStorage.getItem("qweek-pending-profile");
       if (pending) {
         loaded.profile = { ...(loaded.profile || {}), ...JSON.parse(pending) };
-        localStorage.removeItem("cadence-pending-profile");
+        localStorage.removeItem("qweek-pending-profile");
       }
     } catch {
       // Ignore storage errors
@@ -1080,12 +1081,12 @@ export function CadenceApp() {
   };
 
   const handleDragStart = (e: React.DragEvent, taskId: string) => {
-    e.dataTransfer.setData("text/cadence-task-id", taskId);
+    e.dataTransfer.setData("text/qweek-task-id", taskId);
     e.dataTransfer.effectAllowed = "move";
   };
 
   const handleDropOnDay = (e: React.DragEvent, dateKey: string) => {
-    const taskId = e.dataTransfer.getData("text/cadence-task-id");
+    const taskId = e.dataTransfer.getData("text/qweek-task-id");
     if (!taskId) return;
     setData((prev) =>
       prev
@@ -1102,7 +1103,7 @@ export function CadenceApp() {
   };
 
   const handleDropOnList = (e: React.DragEvent, listId: string) => {
-    const taskId = e.dataTransfer.getData("text/cadence-task-id");
+    const taskId = e.dataTransfer.getData("text/qweek-task-id");
     if (!taskId) return;
     setData((prev) =>
       prev
@@ -1165,6 +1166,8 @@ export function CadenceApp() {
         const base = prev || new Date();
         return new Date(base.getFullYear(), base.getMonth() + dir, 1);
       });
+    } else if (mode === "calendar" && calendarSubView === "day") {
+      setAnchorDate((prev) => addDays(prev || new Date(), dir));
     } else {
       setAnchorDate((prev) => addDays(prev || new Date(), dir * 7));
     }
@@ -1296,7 +1299,7 @@ export function CadenceApp() {
   const handleImportJson = async (file: File) => {
     try {
       const text = await file.text();
-      const parsed = JSON.parse(text) as CadenceData;
+      const parsed = JSON.parse(text) as QweekData;
       if (!Array.isArray(parsed.tasks) || !Array.isArray(parsed.lists)) {
         showToast("Invalid JSON backup file");
         return;
@@ -1471,7 +1474,7 @@ export function CadenceApp() {
 
   const weekNum = getISOWeekNumber(weekDates[0] || anchorDate);
   const headerMonthLabel = formatMonthYear(
-    mode === "calendar" && calendarSubView === "month"
+    mode === "calendar" && (calendarSubView === "month" || calendarSubView === "day")
       ? anchorDate
       : weekDates[2] || anchorDate
   );
@@ -1754,6 +1757,28 @@ export function CadenceApp() {
             onDropOnList={handleDropOnList}
             onAddList={handleAddList}
             onDeleteList={handleDeleteList}
+          />
+        ) : calendarSubView === "day" ? (
+          <CalendarDayView
+            date={anchorDate}
+            weekDates={weekDates}
+            tasks={filteredTasks}
+            showCompleted={data.settings.showCompleted}
+            isPasteMode={Boolean(clipboardTask)}
+            selectedIds={selectedIds}
+            onSelectDate={setAnchorDate}
+            onToggleSelect={toggleSelectTask}
+            onEditTask={setEditingTask}
+            onTaskContextMenu={handleTaskContextMenu}
+            onPasteToSlot={(dateKey, startTime) =>
+              pasteClipboardTask(dateKey, undefined, startTime)
+            }
+            onCreateTimedEvent={(dateKey, startTime) =>
+              openNewTaskModal(dateKey, startTime, "event")
+            }
+            onMoveTaskToSlot={moveTaskToSlot}
+            onResizeEvent={resizeEvent}
+            onDragStart={handleDragStart}
           />
         ) : calendarSubView === "week" ? (
           <CalendarWeekView
@@ -2131,6 +2156,17 @@ export function CadenceApp() {
       <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 flex items-center gap-2">
         {mode === "calendar" && (
           <div className="flex items-center rounded-full border border-border-strong bg-surface-elevated/95 p-1 shadow-[var(--shadow-elevated)] backdrop-blur-md">
+            <button
+              type="button"
+              onClick={() => setCalendarSubView("day")}
+              className={`rounded-full px-2.5 py-1.5 text-[11px] font-semibold cursor-pointer transition-colors ${
+                calendarSubView === "day"
+                  ? "bg-surface-muted text-ink"
+                  : "text-ink-muted hover:text-ink"
+              }`}
+            >
+              Day
+            </button>
             <button
               type="button"
               onClick={() => setCalendarSubView("week")}

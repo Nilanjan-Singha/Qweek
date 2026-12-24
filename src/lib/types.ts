@@ -112,7 +112,7 @@ export interface PlacedSticker {
   rotate: number;
 }
 
-export interface CadenceData {
+export interface QweekData {
   tasks: Task[];
   lists: BacklogList[];
   settings: AppSettings;

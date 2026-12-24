@@ -126,7 +126,7 @@ export function PrintModal({
   };
 
   const handleSavePdf = async () => {
-    const sheet = document.getElementById("cadence-print-sheet");
+    const sheet = document.getElementById("qweek-print-sheet");
     if (!sheet || savingPdf) return;
     setSavingPdf(true);
     try {
@@ -436,11 +436,11 @@ export function PrintModal({
           body * {
             visibility: hidden !important;
           }
-          #cadence-print-sheet,
-          #cadence-print-sheet * {
+          #qweek-print-sheet,
+          #qweek-print-sheet * {
             visibility: visible !important;
           }
-          #cadence-print-sheet {
+          #qweek-print-sheet {
             position: fixed !important;
             inset: 0 !important;
             width: 100% !important;
@@ -460,7 +460,7 @@ export function PrintModal({
         {/* Left: Paper Preview Stage */}
         <div className="flex-1 flex flex-col items-center justify-center overflow-auto p-5 sm:p-8 print:p-0 print:block">
           <div
-            id="cadence-print-sheet"
+            id="qweek-print-sheet"
             style={scaleStyle}
             className={`flex w-full flex-col justify-between bg-white text-black shadow-[0_18px_50px_rgba(0,0,0,0.16)] p-6 sm:p-8 transition-all duration-200 ${
               orientation === "landscape" ? "max-w-[920px]" : "max-w-[600px]"

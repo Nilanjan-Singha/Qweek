@@ -58,14 +58,14 @@ export function DayFocusDrawer({
   };
 
   const handleDragStartLocal = (e: React.DragEvent, taskId: string) => {
-    e.dataTransfer.setData("text/cadence-task-id", taskId);
+    e.dataTransfer.setData("text/qweek-task-id", taskId);
     e.dataTransfer.effectAllowed = "move";
   };
 
   const handleDropOnHour = (e: React.DragEvent, hour: number) => {
     e.preventDefault();
     setDragOverHour(null);
-    const taskId = e.dataTransfer.getData("text/cadence-task-id");
+    const taskId = e.dataTransfer.getData("text/qweek-task-id");
     if (!taskId) return;
     onScheduleTime(taskId, `${String(hour).padStart(2, "0")}:00`);
   };
